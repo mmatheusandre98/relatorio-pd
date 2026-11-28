@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório PD – Como instalar e usar</title>
+<style>
+  :root { --azul:#1f3b57; --azul2:#2f5d8a; --verde:#2e7d32; --amarelo:#fff4c2; --cinza:#f3f5f8; --borda:#d6dce4; --texto:#222; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: "Segoe UI", Arial, sans-serif; background: var(--cinza); color: var(--texto); line-height: 1.55; }
+  header { background: var(--azul); color:#fff; padding: 28px 24px 30px; }
+  header .in { max-width: 880px; margin: 0 auto; }
+  header h1 { margin:0 0 6px; font-size: 26px; }
+  header p { margin: 0; opacity: .9; font-size: 15px; }
+  .resumo { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .resumo span { background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 5px 12px; font-size: 13px; }
+  nav { background:#fff; border-bottom:1px solid var(--borda); position: sticky; top:0; z-index: 5; }
+  nav .in { max-width: 880px; margin: 0 auto; display:flex; gap: 4px; padding: 0 16px; overflow-x:auto; }
+  nav a { padding: 12px 14px; color: var(--azul); text-decoration:none; font-weight:600; font-size:14px; white-space:nowrap; border-bottom: 3px solid transparent; }
+  nav a:hover { border-bottom-color: var(--azul2); }
+  main { max-width: 880px; margin: 0 auto; padding: 22px 16px 10px; }
+  h2 { color: var(--azul); font-size: 21px; margin: 34px 0 6px; padding-top: 8px; }
+  h2 small { display:block; font-size: 14px; color:#666; font-weight: 400; margin-top: 2px; }
+  .card { background:#fff; border:1px solid var(--borda); border-radius: 12px; padding: 20px 22px; margin: 14px 0; }
+  .aviso { background: var(--amarelo); border:1px solid #ecd46b; border-radius: 10px; padding: 14px 18px; margin: 14px 0; font-size: 14.5px; }
+  .aviso b:first-child { display:block; margin-bottom: 4px; }
+  .passo { display:grid; grid-template-columns: 46px 1fr; gap: 14px; }
+  .num { width: 40px; height: 40px; border-radius: 50%; background: var(--azul); color:#fff; font-weight: 700; font-size: 18px; display:flex; align-items:center; justify-content:center; }
+  .passo h3 { margin: 6px 0 6px; font-size: 17px; }
+  .passo p { margin: 6px 0; font-size: 15px; }
+  .passo ul { margin: 6px 0; padding-left: 20px; font-size: 15px; }
+  .tela { margin: 14px 0 4px; border-radius: 10px; overflow: hidden; border:1px solid var(--borda); background:#fafbfc; }
+  .tela svg { display:block; width:100%; height:auto; }
+  .legenda { font-size: 12.5px; color:#666; margin: 4px 0 0; }
+  kbd { background:#fff; border:1px solid #bbb; border-bottom-width: 3px; border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: 13px; font-weight:600; }
+  .fav { display:inline-flex; align-items:center; gap:8px; background: var(--verde); color:#fff; text-decoration:none; padding: 14px 26px; border-radius: 10px; font-weight:700; font-size: 18px; cursor: grab; box-shadow: 0 4px 0 #1b5e20; }
+  .fav:active { cursor: grabbing; }
+  .zona { text-align:center; padding: 18px; border: 2px dashed #9fc5a2; border-radius: 12px; background:#f1f8f1; margin: 12px 0; }
+  .zona p { margin: 10px 0 0; font-size: 13px; color:#555; }
+  .btn { border:0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor:pointer; background: var(--azul); color:#fff; font-weight:600; }
+  .btn.ok { background: var(--verde); }
+  details { background:#fff; border:1px solid var(--borda); border-radius: 10px; margin: 10px 0; }
+  summary { cursor:pointer; padding: 13px 16px; font-weight: 600; color: var(--azul); }
+  details > div { padding: 0 18px 14px; font-size: 14.5px; }
+  .destaque { color: var(--verde); font-weight: 700; }
+  footer { text-align:center; font-size: 12.5px; color:#888; padding: 26px 0 34px; }
+  @media (max-width: 560px) { .passo { grid-template-columns: 1fr; } .num { margin-bottom: -4px; } }
+</style>
+</head>
+<body>
+
+<header><div class="in">
+  <h1>📊 Relatório PD – passo a passo</h1>
+  <p>Ferramenta que gera o <b>Relatório de PD'S Pagas e/ou não Pagas (consulta 063041)</b> do Flexvision sozinha e salva a planilha pronta.</p>
+  <div class="resumo">
+    <span>✔ Você só escolhe o mês</span>
+    <span>✔ Preenche as datas do 1º ao último dia</span>
+    <span>✔ Salva como “MM AAAA.xlsx” em Downloads</span>
+  </div>
+</div></header>
+
+<nav><div class="in">
+  <a href="#antes">Antes de começar</a>
+  <a href="#instalar">1. Instalar (uma vez)</a>
+  <a href="#usar">2. Usar no dia a dia</a>
+  <a href="#duvidas">Dúvidas e problemas</a>
+</div></nav>
+
+<main>
+
+<h2 id="antes">Antes de começar</h2>
+<div class="card">
+  <p style="margin-top:0">Você vai precisar de:</p>
+  <ul>
+    <li>Navegador <b>Google Chrome</b> ou <b>Microsoft Edge</b> no computador.</li>
+    <li>Seu <b>usuário e senha do Flexvision</b> (SIAFE), com acesso à consulta <b>063041</b>.</li>
+    <li>Uns 2 minutos para instalar. A instalação é feita <b>uma vez só</b>; depois é só usar.</li>
+  </ul>
+  <div class="aviso" style="margin-bottom:0"><b>Como funciona, em uma frase</b>
+    Você coloca um botão chamado <b>📊 Relatório PD</b> na barra de favoritos do navegador. Quando clica nele dentro do Flexvision, ele faz sozinho tudo o que você faria à mão: abre a consulta, preenche as datas, baixa em Excel e salva a planilha com o nome do mês.</div>
+</div>
+
+<!-- =============================== INSTALAR =============================== -->
+<h2 id="instalar">1. Instalar o botão <small>Faça só na primeira vez. Abra esta página no Chrome ou no Edge.</small></h2>
+
+<div class="card passo">
+  <div class="num">1</div>
+  <div>
+    <h3>Mostre a barra de favoritos</h3>
+    <p>É a faixa logo abaixo do endereço do site. Se ela não aparece, aperte as teclas <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> ao mesmo tempo.</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect width="800" height="190" fill="#f7f8fa"/>
+        <rect x="0" y="0" width="800" height="40" fill="#dfe3e8"/>
+        <rect x="14" y="8" width="190" height="32" rx="8" fill="#fff"/>
+        <text x="30" y="29" font-size="13" fill="#333">Relatório PD</text>
+        <text x="186" y="29" font-size="13" fill="#888">✕</text>
+        <rect x="0" y="40" width="800" height="48" fill="#fff"/>
+        <text x="16" y="70" font-size="18" fill="#666">←  →  ⟳</text>
+        <rect x="110" y="50" width="600" height="30" rx="15" fill="#eef1f4"/>
+        <text x="130" y="70" font-size="13" fill="#555">endereço do site</text>
+        <rect x="0" y="88" width="800" height="36" fill="#fff"/>
+        <rect x="4" y="90" width="792" height="32" rx="6" fill="none" stroke="#e53935" stroke-width="3"/>
+        <text x="20" y="111" font-size="13" fill="#444">⭐ Favorito 1</text>
+        <text x="130" y="111" font-size="13" fill="#444">⭐ Favorito 2</text>
+        <text x="240" y="111" font-size="13" fill="#444">⭐ Favorito 3</text>
+        <rect x="0" y="124" width="800" height="66" fill="#f3f5f8"/>
+        <path d="M560 160 C 600 150, 640 140, 660 128" stroke="#e53935" stroke-width="3" fill="none" marker-end="url(#seta1)"/>
+        <defs><marker id="seta1" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e53935"/></marker></defs>
+        <text x="370" y="172" font-size="15" fill="#e53935" font-weight="700">Esta é a barra de favoritos</text>
+      </svg>
+    </div>
+    <p class="legenda">Ilustração: a barra de favoritos fica logo abaixo da barra de endereço.</p>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">2</div>
+  <div>
+    <h3>Arraste o botão verde para a barra de favoritos</h3>
+    <p>Clique no botão verde abaixo, <b>segure o botão do mouse</b>, arraste até a barra de favoritos e <b>solte</b>.</p>
+    <div class="zona">
+      <a class="fav" id="bm" href="#">📊 Relatório PD</a>
+      <p>⬆ Arraste este botão. <b>Não</b> clique nele aqui: ele só funciona dentro do Flexvision.</p>
+    </div>
+    <div class="tela">
+      <svg viewBox="0 0 800 210" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <defs><marker id="seta2" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e53935"/></marker></defs>
+        <rect width="800" height="210" fill="#f7f8fa"/>
+        <rect x="0" y="0" width="800" height="44" fill="#fff"/>
+        <rect x="110" y="8" width="600" height="28" rx="14" fill="#eef1f4"/>
+        <rect x="0" y="44" width="800" height="36" fill="#fff" stroke="#e6e9ed"/>
+        <text x="20" y="67" font-size="13" fill="#444">⭐ Favorito 1</text>
+        <text x="130" y="67" font-size="13" fill="#444">⭐ Favorito 2</text>
+        <rect x="236" y="49" width="140" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-dasharray="4 3"/>
+        <text x="248" y="67" font-size="13" fill="#2e7d32" font-weight="700">📊 Relatório PD</text>
+        <rect x="300" y="135" width="220" height="50" rx="10" fill="#2e7d32"/>
+        <text x="330" y="166" font-size="18" fill="#fff" font-weight="700">📊 Relatório PD</text>
+        <path d="M395 132 C 380 110, 340 95, 315 82" stroke="#e53935" stroke-width="3" fill="none" stroke-dasharray="7 5" marker-end="url(#seta2)"/>
+        <path d="M520 160 l0 22 l6 -6 l5 11 l4 -2 l-5 -11 l8 0 z" fill="#fff" stroke="#000" stroke-width="1.4"/>
+        <text x="560" y="150" font-size="14" fill="#e53935" font-weight="700">Segure, arraste</text>
+        <text x="560" y="170" font-size="14" fill="#e53935" font-weight="700">e solte na barra</text>
+      </svg>
+    </div>
+    <p class="legenda">Ilustração: segure o botão verde e solte na barra de favoritos.</p>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">3</div>
+  <div>
+    <h3>Confira se apareceu</h3>
+    <p>Na barra de favoritos deve aparecer <b>📊 Relatório PD</b>. Pronto, a instalação acabou!</p>
+    <details>
+      <summary>Não consegui arrastar. E agora?</summary>
+      <div>
+        <ol>
+          <li>Clique no botão azul abaixo para copiar o código do botão.</li>
+          <li>Clique com o <b>botão direito</b> do mouse em um espaço vazio da barra de favoritos e escolha a opção de <b>adicionar página</b> / <b>adicionar favorito</b>.</li>
+          <li>Em <b>Nome</b>, escreva: <b>📊 Relatório PD</b>.</li>
+          <li>Em <b>URL</b> (endereço), apague o que estiver escrito e cole o código com <kbd>Ctrl</kbd> + <kbd>V</kbd>.</li>
+          <li>Clique em <b>Salvar</b>.</li>
+        </ol>
+        <button class="btn" id="copiar">📋 Copiar código do botão</button> <span id="copiado" class="destaque"></span>
+      </div>
+    </details>
+    <details>
+      <summary>Já tinha uma versão antiga do botão</summary>
+      <div>Clique com o botão direito no <b>📊 Relatório PD</b> antigo da barra, escolha <b>Excluir</b> e depois faça o passo 2 de novo com o botão desta página.</div>
+    </details>
+  </div>
+</div>
+
+<!-- =============================== USAR =============================== -->
+<h2 id="usar">2. Usar no dia a dia <small>Todo o processo leva uns 3 minutos.</small></h2>
+
+<div class="card passo">
+  <div class="num">1</div>
+  <div>
+    <h3>Clique em 📊 Relatório PD para abrir o Flexvision</h3>
+    <p>De qualquer página (até de uma aba vazia), clique no <b>📊 Relatório PD</b> da barra de favoritos. Ele abre o Flexvision.</p>
+    <p>Se o Flexvision pedir, faça o <b>login</b> com seu usuário e senha, como sempre.</p>
+    <p class="legenda">Se você já estiver com o Flexvision aberto e logado, pule para o passo 2.</p>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">2</div>
+  <div>
+    <h3>Já dentro do Flexvision, clique de novo em 📊 Relatório PD</h3>
+    <p>Vai aparecer esta janela no meio da tela:</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <defs><marker id="seta3" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e53935"/></marker></defs>
+        <rect width="800" height="330" fill="#7b8592"/>
+        <rect x="200" y="30" width="400" height="270" rx="12" fill="#fff"/>
+        <text x="228" y="70" font-size="18" fill="#1f3b57" font-weight="700">Relatório de PD (063041)</text>
+        <text x="228" y="95" font-size="14" fill="#555">Escolha o mês e o ano do relatório:</text>
+        <rect x="228" y="112" width="240" height="40" rx="7" fill="#fff" stroke="#999"/>
+        <text x="242" y="138" font-size="16" fill="#222">Outubro</text><text x="446" y="138" font-size="13" fill="#555">▾</text>
+        <rect x="478" y="112" width="94" height="40" rx="7" fill="#fff" stroke="#999"/>
+        <text x="492" y="138" font-size="16" fill="#222">2026</text><text x="552" y="138" font-size="13" fill="#555">▾</text>
+        <text x="228" y="176" font-size="13" fill="#777">Período: 01/10/2026 a 31/10/2026  →  "10 2026.xlsx"</text>
+        <text x="228" y="200" font-size="12.5" fill="#777">Ao clicar em Gerar, confirme salvar na pasta Downloads…</text>
+        <rect x="392" y="236" width="88" height="38" rx="7" fill="#e0e0e0"/><text x="408" y="260" font-size="14" fill="#222">Cancelar</text>
+        <rect x="490" y="236" width="84" height="38" rx="7" fill="#2e7d32"/><text x="510" y="260" font-size="15" fill="#fff" font-weight="700">Gerar</text>
+        <circle cx="210" cy="132" r="14" fill="#e53935"/><text x="205" y="138" font-size="15" fill="#fff" font-weight="700">A</text>
+        <circle cx="210" cy="176" r="14" fill="#e53935"/><text x="205" y="182" font-size="15" fill="#fff" font-weight="700">B</text>
+        <circle cx="590" cy="255" r="14" fill="#e53935"/><text x="585" y="261" font-size="15" fill="#fff" font-weight="700">C</text>
+      </svg>
+    </div>
+    <ul>
+      <li><b>A</b> – Escolha o <b>mês</b> e o <b>ano</b> nas listas. Pode ser qualquer mês, não só o atual.</li>
+      <li><b>B</b> – Confira o período (sempre do dia 1 até o último dia do mês) e o nome do arquivo.</li>
+      <li><b>C</b> – Clique em <b>Gerar</b>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">3</div>
+  <div>
+    <h3>Confirme onde salvar (janela “Salvar como”)</h3>
+    <p>Logo depois de clicar em Gerar, abre a janela do Windows para salvar o arquivo:</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect width="800" height="330" fill="#eef1f4"/>
+        <rect x="60" y="16" width="680" height="298" rx="8" fill="#fff" stroke="#c8ced6"/>
+        <text x="80" y="42" font-size="14" fill="#222">Salvar como</text>
+        <rect x="80" y="56" width="640" height="30" rx="4" fill="#f3f5f8" stroke="#d6dce4"/>
+        <text x="94" y="76" font-size="13" fill="#333">  Este Computador  ›  </text>
+        <text x="228" y="76" font-size="13" fill="#1f3b57" font-weight="700">Downloads</text>
+        <rect x="80" y="96" width="170" height="150" fill="#f7f8fa"/>
+        <text x="94" y="122" font-size="13" fill="#444">🖥  Área de Trabalho</text>
+        <rect x="84" y="134" width="162" height="26" rx="4" fill="#dcebfb"/>
+        <text x="94" y="152" font-size="13" fill="#1f3b57" font-weight="700">⬇  Downloads</text>
+        <text x="94" y="182" font-size="13" fill="#444">📄  Documentos</text>
+        <text x="270" y="122" font-size="13" fill="#444">📗 09 2026.xlsx</text>
+        <text x="270" y="148" font-size="13" fill="#444">📗 10 2026.xlsx</text>
+        <text x="80" y="270" font-size="13" fill="#333">Nome:</text>
+        <rect x="140" y="254" width="420" height="26" rx="3" fill="#fff" stroke="#888"/>
+        <text x="150" y="272" font-size="13" fill="#222">10 2026.xlsx</text>
+        <rect x="580" y="254" width="70" height="28" rx="4" fill="#1a73e8"/><text x="594" y="273" font-size="13" fill="#fff" font-weight="700">Salvar</text>
+        <rect x="656" y="254" width="70" height="28" rx="4" fill="#e0e0e0"/><text x="666" y="273" font-size="13" fill="#222">Cancelar</text>
+        <rect x="200" y="120" width="0" height="0"/>
+        <circle cx="70" cy="146" r="13" fill="#e53935"/><text x="65" y="151" font-size="14" fill="#fff" font-weight="700">1</text>
+        <circle cx="615" cy="303" r="13" fill="#e53935"/><text x="610" y="308" font-size="14" fill="#fff" font-weight="700">2</text>
+      </svg>
+    </div>
+    <ul>
+      <li><b>1</b> – Confira se a pasta é <b>Downloads</b>. Se não for, clique em <b>Downloads</b> no lado esquerdo. (O navegador costuma lembrar da última pasta usada.)</li>
+      <li><b>2</b> – O nome já vem pronto (ex.: <i>10 2026.xlsx</i>). <b>Não mude</b>, só clique em <b>Salvar</b>.</li>
+    </ul>
+    <div class="aviso"><b>Se aparecer “O arquivo já existe. Deseja substituí-lo?”</b>
+      Clique em <b>Sim</b>. Assim a planilha antiga é trocada pela nova e o nome continua o original, sem o “(1)” no final.</div>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">4</div>
+  <div>
+    <h3>Espere terminar (uns 2 a 3 minutos)</h3>
+    <p>Um aviso azul aparece no <b>canto de baixo, à direita</b> mostrando o que está sendo feito:</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect width="800" height="150" fill="#f3f5f8"/>
+        <rect x="20" y="16" width="200" height="118" rx="6" fill="#fff" stroke="#d6dce4"/>
+        <text x="34" y="40" font-size="12" fill="#888">Flexvision</text>
+        <rect x="34" y="52" width="170" height="8" rx="4" fill="#e3e7ec"/><rect x="34" y="68" width="140" height="8" rx="4" fill="#e3e7ec"/><rect x="34" y="84" width="160" height="8" rx="4" fill="#e3e7ec"/>
+        <rect x="420" y="88" width="360" height="44" rx="8" fill="#1f3b57"/>
+        <text x="436" y="115" font-size="14" fill="#fff">Relatório PD: executando a consulta…</text>
+      </svg>
+    </div>
+    <p>A sequência é: <i>abrindo Consultas de outros usuários → procurando a consulta 063041 → preenchendo as datas → executando a consulta → baixando em Excel → convertendo para .xlsx → <span class="destaque">pronto!</span></i></p>
+    <div class="aviso"><b>Enquanto espera</b>
+      Não feche a aba do Flexvision e não clique em nada dentro dela. Você pode usar outros programas ou outras abas normalmente.</div>
+  </div>
+</div>
+
+<div class="card passo">
+  <div class="num">5</div>
+  <div>
+    <h3>Pronto! Abra a planilha</h3>
+    <p>Quando o aviso mostrar <span class="destaque">“pronto!”</span>, a planilha está na pasta <b>Downloads</b> com o nome do mês (ex.: <b>10 2026.xlsx</b>).</p>
+    <p>Ao abrir no Excel, pode aparecer uma faixa amarela. É normal em qualquer arquivo baixado da internet: clique em <b>Habilitar Edição</b>.</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect width="800" height="120" fill="#fff"/>
+        <rect x="0" y="0" width="800" height="36" fill="#217346"/><text x="16" y="24" font-size="14" fill="#fff">Excel  –  10 2026.xlsx</text>
+        <rect x="0" y="36" width="800" height="44" fill="#fff4ce" stroke="#e8d48a"/>
+        <text x="16" y="63" font-size="13" fill="#5c4b00">ⓘ  MODO DE EXIBIÇÃO PROTEGIDO  Cuidado: arquivos da Internet podem conter vírus…</text>
+        <rect x="640" y="44" width="140" height="28" rx="3" fill="#fff" stroke="#8a7a3a"/><text x="652" y="63" font-size="13" fill="#222" font-weight="700">Habilitar Edição</text>
+        <circle cx="626" cy="58" r="11" fill="#e53935"/><text x="622" y="63" font-size="13" fill="#fff" font-weight="700">!</text>
+        <rect x="0" y="80" width="800" height="40" fill="#fafafa"/>
+      </svg>
+    </div>
+    <p>Depois é só anexar a planilha no SharePoint, como de costume.</p>
+  </div>
+</div>
+
+<!-- =============================== DÚVIDAS =============================== -->
+<h2 id="duvidas">Dúvidas e problemas</h2>
+
+<details><summary>Cliquei no botão e só abriu o Flexvision</summary><div>
+  Isso é normal quando você está fora do Flexvision ou ainda não fez login. Faça o login e <b>clique no 📊 Relatório PD de novo</b> já dentro do Flexvision.</div></details>
+
+<details><summary>Apareceu “Faça o login no Flexvision e depois clique de novo”</summary><div>
+  Você clicou no botão na tela de login. Entre com seu usuário e senha e clique no botão outra vez.</div></details>
+
+<details><summary>O arquivo ficou com “(1)”, “(2)”, “(3)” no nome</summary><div>
+  <p style="margin-top:0">Isso acontece quando o navegador não deixa o botão substituir o arquivo antigo. Resolva assim:</p>
+  <ol>
+    <li><b>Reinstale o botão:</b> apague o <b>📊 Relatório PD</b> antigo da barra de favoritos e arraste o botão verde desta página de novo (versões antigas do botão não substituíam o arquivo).</li>
+    <li>Ao clicar em <b>Gerar</b>, tem que abrir a janela <b>Salvar como</b>. Clique em <b>Salvar</b> e, se perguntar se quer substituir, em <b>Sim</b>.</li>
+    <li>Se mesmo assim aparecer um aviso dizendo que o navegador <b>não deixou substituir o arquivo</b>, ative a opção abaixo no navegador. Assim, no final do processo, abre a janela de salvar e você escolhe <b>Substituir</b>:
+      <ul>
+        <li><b>Chrome:</b> menu <b>⋮</b> (canto de cima, à direita) → <b>Configurações</b> → <b>Downloads</b> → ative <b>“Perguntar onde salvar cada arquivo antes de fazer o download”</b>.</li>
+        <li><b>Edge:</b> menu <b>…</b> (canto de cima, à direita) → <b>Configurações</b> → <b>Downloads</b> → ative <b>“Perguntar onde salvar cada arquivo”</b>.</li>
+      </ul>
+    </li>
+    <li>Depois, pode apagar da pasta Downloads os arquivos repetidos com “(1)”, “(2)”…</li>
+  </ol></div></details>
+
+<details><summary>Não abriu a janela “Salvar como”</summary><div>
+  Reinstale o botão (apague o favorito antigo e arraste o desta página de novo). Se continuar sem abrir, siga o passo 3 da dúvida acima, ativando a opção de perguntar onde salvar nas configurações do navegador.</div></details>
+
+<details><summary>Cliquei em Cancelar na janela de salvar</summary><div>
+  O botão entende que você desistiu e para por ali. É só clicar em <b>📊 Relatório PD</b> de novo.</div></details>
+
+<details><summary>Apareceu “não consegui concluir … consulta 063041 na lista”</summary><div>
+  O seu usuário do Flexvision não está enxergando a consulta 063041 em <b>Consultas de outros usuários</b>. Confira se você tem acesso a ela abrindo o Flexvision normalmente. Se não tiver, peça acesso a quem cuida das consultas.</div></details>
+
+<details><summary>Apareceu “não consegui concluir … demorou demais”</summary><div>
+  O Flexvision estava lento ou a sessão expirou. Atualize a página (<kbd>F5</kbd>), faça o login se pedir e tente de novo.</div></details>
+
+<details><summary>A planilha é igual à que eu baixava à mão?</summary><div>
+  Sim. O botão baixa pelo mesmo “Excel” do Flexvision e só converte para .xlsx, mantendo todos os valores, textos, espaços, fontes, bordas e larguras de coluna. A única diferença é que o arquivo é .xlsx em vez de .xls.</div></details>
+
+<details><summary>Meus dados vão para algum lugar?</summary><div>
+  Não. Tudo acontece dentro do seu navegador, no seu computador. O botão não envia nada para nenhum site.</div></details>
+
+</main>
+<footer>Feito por Matheus André dos Santos Mendonça</footer>
+
+<!-- Código que roda dentro do Flexvision (vira o botão dos favoritos) -->
+<script type="text/plain" id="codigo">
+(async () => {
+  const CODIGO = '063041';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const waitFor = async (fn, ms, oque) => {
+    const fim = Date.now() + ms;
+    while (Date.now() < fim) { try { const v = fn(); if (v) return v; } catch (e) {} await sleep(300); }
+    throw new Error('demorou demais esperando: ' + oque);
+  };
+  const setv = (el, v) => {
+    el.focus(); el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    el.blur();
+  };
+  const clicar = el => ['mousedown', 'mouseup', 'click'].forEach(t =>
+    el.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window, button: 0 })));
+  const icone = (b, cod) => { const i = b.querySelector('.v-icon'); return i && i.textContent === cod; };
+  const ativo = b => !b.classList.contains('v-disabled');
+
+  /* ---------- conversor .xls (BIFF8) -> .xlsx, sem bibliotecas ---------- */
+  const xlsParaXlsx = async (buf) => {
+    const dv = new DataView(buf), u8 = new Uint8Array(buf);
+    /* --- arquivo composto (OLE2) --- */
+    if (dv.getUint32(0, true) !== 0xE011CFD0) throw new Error('o arquivo baixado não é um Excel .xls');
+    const tamSet = 1 << dv.getUint16(30, true), tamMini = 1 << dv.getUint16(32, true);
+    const nFat = dv.getUint32(44, true), dir1 = dv.getUint32(48, true), corte = dv.getUint32(56, true);
+    const mini1 = dv.getUint32(60, true), difat1 = dv.getUint32(68, true);
+    const off = s => (s + 1) * tamSet;
+    const difat = [];
+    for (let i = 0; i < 109; i++) difat.push(dv.getUint32(76 + i * 4, true));
+    for (let s = difat1, g = 0; s < 0xFFFFFFFA && g < 100000; g++) {
+      const n = tamSet / 4 - 1;
+      for (let i = 0; i < n; i++) difat.push(dv.getUint32(off(s) + i * 4, true));
+      s = dv.getUint32(off(s) + n * 4, true);
+    }
+    const fat = [];
+    for (let i = 0; i < nFat; i++) { const b = off(difat[i]); for (let j = 0; j < tamSet / 4; j++) fat.push(dv.getUint32(b + j * 4, true)); }
+    const cadeia = (s, tabela) => { const r = []; while (s < 0xFFFFFFFA && r.length <= tabela.length) { r.push(s); s = tabela[s]; } return r; };
+    const lerCadeia = (s, tam) => {
+      const out = new Uint8Array(cadeia(s, fat).length * tamSet); let p = 0;
+      for (const c of cadeia(s, fat)) { out.set(u8.subarray(off(c), off(c) + tamSet), p); p += tamSet; }
+      return tam == null ? out : out.subarray(0, tam);
+    };
+    const dirs = lerCadeia(dir1), dd = new DataView(dirs.buffer), ents = [];
+    for (let p = 0; p + 128 <= dirs.length; p += 128) {
+      const nl = dd.getUint16(p + 64, true); let nome = '';
+      for (let i = 0; i < nl / 2 - 1; i++) nome += String.fromCharCode(dd.getUint16(p + i * 2, true));
+      ents.push({ nome, tipo: dirs[p + 66], ini: dd.getUint32(p + 116, true), tam: dd.getUint32(p + 120, true) });
+    }
+    const wbE = ents.find(e => e.tipo === 2 && /^(Workbook|Book)$/i.test(e.nome));
+    if (!wbE) throw new Error('não achei a planilha dentro do .xls');
+    let wb;
+    if (wbE.tam >= corte) wb = lerCadeia(wbE.ini, wbE.tam);
+    else {
+      const raiz = lerCadeia(ents[0].ini), mf = lerCadeia(mini1), mdv = new DataView(mf.buffer), minifat = [];
+      for (let i = 0; i < mf.length / 4; i++) minifat.push(mdv.getUint32(i * 4, true));
+      wb = new Uint8Array(wbE.tam); let p = 0;
+      for (const c of cadeia(wbE.ini, minifat)) { const n = Math.min(tamMini, wbE.tam - p); wb.set(raiz.subarray(c * tamMini, c * tamMini + n), p); p += n; }
+    }
+    const w = new DataView(wb.buffer, wb.byteOffset, wb.byteLength);
+
+    /* --- registros BIFF8 --- */
+    const regs = [];
+    for (let p = 0; p + 4 <= wb.length;) { const t = w.getUint16(p, true), l = w.getUint16(p + 2, true); regs.push({ t, p: p + 4, l }); p += 4 + l; }
+    const txt8 = (p, n, larg) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(larg ? w.getUint16(p + i * 2, true) : wb[p + i]); return s; };
+    const strU = (p, cchBytes) => { const n = cchBytes === 1 ? wb[p] : w.getUint16(p, true); const fl = wb[p + cchBytes]; return txt8(p + cchBytes + 1, n, fl & 1); };
+    const lerSST = (idx) => {
+      const segs = [regs[idx]]; for (let k = idx + 1; k < regs.length && regs[k].t === 0x3C; k++) segs.push(regs[k]);
+      let si = 0, p = segs[0].p + 8; const res = [];
+      const fimSeg = () => segs[si].p + segs[si].l;
+      const ajusta = () => { while (si < segs.length - 1 && p >= fimSeg()) { const sobra = p - fimSeg(); si++; p = segs[si].p + sobra; } };
+      const pula = n => { while (n > 0) { ajusta(); const k = Math.min(n, fimSeg() - p); if (k <= 0) break; p += k; n -= k; } };
+      const u8r = () => { ajusta(); return wb[p++]; };
+      const u16 = () => { const a = u8r(), b = u8r(); return a | (b << 8); };
+      const u32 = () => (u16() | (u16() << 16)) >>> 0;
+      const total = w.getUint32(segs[0].p + 4, true);
+      for (let s = 0; s < total; s++) {
+        if (si >= segs.length - 1 && p >= fimSeg()) break;
+        const cch = u16(); let fl = u8r(); let runs = 0, ext = 0;
+        if (fl & 8) runs = u16(); if (fl & 4) ext = u32();
+        let str = '';
+        for (let i = 0; i < cch; i++) {
+          if (p >= fimSeg() && si < segs.length - 1) { si++; p = segs[si].p; fl = wb[p++]; }
+          if (fl & 1) { str += String.fromCharCode(w.getUint16(p, true)); p += 2; } else str += String.fromCharCode(wb[p++]);
+        }
+        pula(runs * 4 + ext); res.push(str);
+      }
+      return res;
+    };
+    let sst = [], data1904 = false; const formatos = {}, xfFmt = [], xfs = [], fontes = [], folhas = [];
+    const paleta = ['000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF','000000','FFFFFF','FF0000','00FF00','0000FF','FFFF00','FF00FF','00FFFF',
+      '800000','008000','000080','808000','800080','008080','C0C0C0','808080','9999FF','993366','FFFFCC','CCFFFF','660066','FF8080','0066CC','CCCCFF',
+      '000080','FF00FF','FFFF00','00FFFF','800080','800000','008080','0000FF','00CCFF','CCFFFF','CCFFCC','FFFF99','99CCFF','FF99CC','CC99FF','FFCC99',
+      '3366FF','33CCCC','99CC00','FFCC00','FF9900','FF6600','666699','969696','003366','339966','003300','333300','993300','993366','333399','333333'];
+    for (let i = 0; i < regs.length; i++) {
+      const r = regs[i];
+      if (r.t === 0xFC) sst = lerSST(i);
+      else if (r.t === 0x41E) formatos[w.getUint16(r.p, true)] = strU(r.p + 2, 2);
+      else if (r.t === 0x31) { const g = w.getUint16(r.p + 2, true);
+        fontes.push({ tam: w.getUint16(r.p, true) / 20, it: !!(g & 2), risc: !!(g & 8), cor: w.getUint16(r.p + 4, true), neg: w.getUint16(r.p + 6, true) >= 700,
+          sub: wb[r.p + 10], sss: w.getUint16(r.p + 8, true), nome: strU(r.p + 14, 1) }); }
+      else if (r.t === 0x92) { const n = w.getUint16(r.p, true); for (let k = 0; k < n; k++) { const q = r.p + 2 + k * 4; paleta[8 + k] = [wb[q], wb[q + 1], wb[q + 2]].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase(); } }
+      else if (r.t === 0xE0) { const q = r.p, al = wb[q + 6], b1 = w.getUint16(q + 10, true), b2 = w.getUint16(q + 12, true), b3 = w.getUint32(q + 14, true), b4 = w.getUint16(q + 18, true);
+        xfFmt.push(w.getUint16(q + 2, true));
+        xfs.push({ fonte: w.getUint16(q, true), h: al & 7, quebra: !!(al & 8), v: (al >> 4) & 7, rot: wb[q + 7], recuo: wb[q + 8] & 15,
+          bEsq: b1 & 15, bDir: (b1 >> 4) & 15, bSup: (b1 >> 8) & 15, bInf: (b1 >> 12) & 15,
+          cEsq: b2 & 127, cDir: (b2 >> 7) & 127, cSup: b3 & 127, cInf: (b3 >> 7) & 127, padrao: (b3 >>> 26) & 63, cFrente: b4 & 127, cFundo: (b4 >> 7) & 127 }); }
+      else if (r.t === 0x22) data1904 = w.getUint16(r.p, true) === 1;
+      else if (r.t === 0x85 && wb[r.p + 5] === 0) folhas.push({ pos: w.getUint32(r.p, true), nome: strU(r.p + 6, 1) });
+    }
+    const rk = v => { let n = (v & 2) ? (v >> 2) : (() => { const b = new DataView(new ArrayBuffer(8)); b.setUint32(4, v & 0xFFFFFFFC, true); return b.getFloat64(0, true); })(); return (v & 1) ? n / 100 : n; };
+    const erros = { 0: '#NULL!', 7: '#DIV/0!', 15: '#VALUE!', 23: '#REF!', 29: '#NAME?', 36: '#NUM!', 42: '#N/A' };
+    for (const f of folhas) {
+      f.cel = new Map(); f.cols = []; f.mesclas = []; f.alturas = new Map(); f.grade = true;
+      let k = regs.findIndex(r => r.p - 4 === f.pos); if (k < 0) continue;
+      let pendente = null;
+      for (k++; k < regs.length && regs[k].t !== 0x0A; k++) {
+        const { t, p } = regs[k];
+        const put = (lin, col, xf, v, tipo) => f.cel.set(lin * 20000 + col, { lin, col, xf, v, tipo });
+        if (t === 0xFD) put(w.getUint16(p, true), w.getUint16(p + 2, true), w.getUint16(p + 4, true), sst[w.getUint32(p + 6, true)] ?? '', 's');
+        else if (t === 0x203) put(w.getUint16(p, true), w.getUint16(p + 2, true), w.getUint16(p + 4, true), w.getFloat64(p + 6, true), 'n');
+        else if (t === 0x27E) put(w.getUint16(p, true), w.getUint16(p + 2, true), w.getUint16(p + 4, true), rk(w.getInt32(p + 6, true)), 'n');
+        else if (t === 0xBD) { const lin = w.getUint16(p, true), c1 = w.getUint16(p + 2, true), c2 = w.getUint16(p + regs[k].l - 2, true);
+          for (let c = c1; c <= c2; c++) { const q = p + 4 + (c - c1) * 6; put(lin, c, w.getUint16(q, true), rk(w.getInt32(q + 2, true)), 'n'); } }
+        else if (t === 0x204) put(w.getUint16(p, true), w.getUint16(p + 2, true), w.getUint16(p + 4, true), strU(p + 6, 2), 's');
+        else if (t === 0x205) { const v = wb[p + 6], e = wb[p + 7]; put(w.getUint16(p, true), w.getUint16(p + 2, true), w.getUint16(p + 4, true), e ? (erros[v] || '#N/A') : !!v, e ? 'e' : 'b'); }
+        else if (t === 0x06) { const lin = w.getUint16(p, true), col = w.getUint16(p + 2, true), xf = w.getUint16(p + 4, true);
+          if (w.getUint16(p + 12, true) === 0xFFFF) { const tp = wb[p + 6];
+            if (tp === 0) pendente = { lin, col, xf };
+            else if (tp === 1) put(lin, col, xf, !!wb[p + 8], 'b');
+            else if (tp === 2) put(lin, col, xf, erros[wb[p + 8]] || '#N/A', 'e');
+          } else put(lin, col, xf, w.getFloat64(p + 6, true), 'n'); }
+        else if (t === 0x207 && pendente) { put(pendente.lin, pendente.col, pendente.xf, strU(p, 2), 's'); pendente = null; }
+        else if (t === 0x201) { const lin = w.getUint16(p, true), col = w.getUint16(p + 2, true); if (!f.cel.has(lin * 20000 + col)) put(lin, col, w.getUint16(p + 4, true), '', 'v'); }
+        else if (t === 0xBE) { const lin = w.getUint16(p, true), c1 = w.getUint16(p + 2, true), c2 = w.getUint16(p + regs[k].l - 2, true);
+          for (let c = c1; c <= c2; c++) if (!f.cel.has(lin * 20000 + c)) put(lin, c, w.getUint16(p + 4 + (c - c1) * 2, true), '', 'v'); }
+        else if (t === 0x208) { const h = w.getUint16(p + 6, true), fl = w.getUint16(p + 12, true); f.alturas.set(w.getUint16(p, true), { ht: (h & 0x7FFF) / 20, fixa: !!(fl & 0x40), oculta: !!(fl & 0x20) }); }
+        else if (t === 0x23E) f.grade = !!(w.getUint16(p, true) & 2);
+        else if (t === 0x7D) f.cols.push({ a: w.getUint16(p, true), b: w.getUint16(p + 2, true), larg: w.getUint16(p + 4, true) / 256, oculta: !!(w.getUint16(p + 8, true) & 1) });
+        else if (t === 0xE5) { const n = w.getUint16(p, true); for (let i = 0; i < n; i++) { const q = p + 2 + i * 8; f.mesclas.push([w.getUint16(q, true), w.getUint16(q + 2, true), w.getUint16(q + 4, true), w.getUint16(q + 6, true)]); } }
+      }
+    }
+
+    /* --- monta o .xlsx --- */
+    const esc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const letra = c => { let s = ''; c++; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = (c - m - 1) / 26; } return s; };
+    const novoFmt = {}; let prox = 164;
+    for (const id in formatos) novoFmt[id] = prox++;
+    const cor = i => (i < 64 && paleta[i]) ? '<color rgb="FF' + paleta[i] + '"/>' : '';
+    const corF = (tag, i) => (i < 64 && paleta[i]) ? '<' + tag + ' rgb="FF' + paleta[i] + '"/>' : '<' + tag + ' indexed="64"/>';
+    const lista = () => { const arr = [], idx = new Map(); return { arr, add: x => { if (!idx.has(x)) { idx.set(x, arr.length); arr.push(x); } return idx.get(x); } }; };
+    const LF = lista(), LP = lista(), LB = lista(), LX = lista();
+    const fonteXml = ft => '<font>' + (ft.neg ? '<b/>' : '') + (ft.it ? '<i/>' : '') + (ft.risc ? '<strike/>' : '') + (ft.sub === 1 ? '<u/>' : ft.sub === 2 ? '<u val="double"/>' : ft.sub === 0x21 ? '<u val="singleAccounting"/>' : ft.sub === 0x22 ? '<u val="doubleAccounting"/>' : '') +
+      (ft.sss === 1 ? '<vertAlign val="superscript"/>' : ft.sss === 2 ? '<vertAlign val="subscript"/>' : '') + '<sz val="' + (ft.tam || 10) + '"/>' + cor(ft.cor) + '<name val="' + esc(ft.nome || 'Arial') + '"/></font>';
+    LF.add(fonteXml(fontes[0] || { tam: 10, nome: 'Arial' }));
+    LP.add('<fill><patternFill patternType="none"/></fill>'); LP.add('<fill><patternFill patternType="gray125"/></fill>');
+    LB.add('<border><left/><right/><top/><bottom/><diagonal/></border>');
+    LX.add('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>');
+    const PADROES = [null, 'solid', 'mediumGray', 'darkGray', 'lightGray', 'darkHorizontal', 'darkVertical', 'darkDown', 'darkUp', 'darkGrid', 'darkTrellis', 'lightHorizontal', 'lightVertical', 'lightDown', 'lightUp', 'lightGrid', 'lightTrellis', 'gray125', 'gray0625'];
+    const BORDAS = [null, 'thin', 'medium', 'dashed', 'dotted', 'thick', 'double', 'hair', 'mediumDashed', 'dashDot', 'mediumDashDot', 'dashDotDot', 'mediumDashDotDot', 'slantDashDot'];
+    const HOR = ['general', 'left', 'center', 'right', 'fill', 'justify', 'centerContinuous', 'distributed'], VER = ['top', 'center', 'bottom', 'justify', 'distributed'];
+    const lado = (tag, est, c) => BORDAS[est] ? '<' + tag + ' style="' + BORDAS[est] + '">' + corF('color', c) + '</' + tag + '>' : '<' + tag + '/>';
+    const mapaXf = new Map();
+    const estilo = xf => {
+      if (mapaXf.has(xf)) return mapaXf.get(xf);
+      const x = xfs[xf]; let id = 0;
+      if (x) {
+        const fm = xfFmt[xf] ?? 0, nf = fm in novoFmt ? novoFmt[fm] : fm;
+        const ft = fontes[x.fonte < 4 ? x.fonte : x.fonte - 1] || fontes[0] || { tam: 10, nome: 'Arial' };
+        const fonteId = LF.add(fonteXml(ft));
+        const pd = PADROES[x.padrao];
+        const preId = pd ? LP.add('<fill><patternFill patternType="' + pd + '">' + corF('fgColor', x.cFrente) + corF('bgColor', x.cFundo) + '</patternFill></fill>') : 0;
+        const bordaId = LB.add('<border>' + lado('left', x.bEsq, x.cEsq) + lado('right', x.bDir, x.cDir) + lado('top', x.bSup, x.cSup) + lado('bottom', x.bInf, x.cInf) + '<diagonal/></border>');
+        const alin = '<alignment' + (x.h ? ' horizontal="' + HOR[x.h] + '"' : '') + ' vertical="' + (VER[x.v] || 'bottom') + '"' + (x.quebra ? ' wrapText="1"' : '') +
+          (x.rot && x.rot <= 180 ? ' textRotation="' + x.rot + '"' : x.rot === 255 ? ' textRotation="255"' : '') + (x.recuo ? ' indent="' + x.recuo + '"' : '') + '/>';
+        id = LX.add('<xf numFmtId="' + nf + '" fontId="' + fonteId + '" fillId="' + preId + '" borderId="' + bordaId + '" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">' + alin + '</xf>');
+      }
+      mapaXf.set(xf, id); return id;
+    };
+    const sstOut = [], sstIdx = new Map();
+    const strIdx = s => { if (!sstIdx.has(s)) { sstIdx.set(s, sstOut.length); sstOut.push(s); } return sstIdx.get(s); };
+    const arquivos = {};
+    const XMLH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    folhas.forEach((f, i) => {
+      const linhas = new Map();
+      for (const c of f.cel.values()) { if (!linhas.has(c.lin)) linhas.set(c.lin, []); linhas.get(c.lin).push(c); }
+      const partes = [];
+      let maxL = 0, maxC = 0;
+      for (const lin of [...linhas.keys()].sort((a, b) => a - b)) {
+        const cs = linhas.get(lin).sort((a, b) => a.col - b.col), al = f.alturas.get(lin);
+        let x = '<row r="' + (lin + 1) + '"' + (al && al.fixa ? ' ht="' + al.ht + '" customHeight="1"' : '') + (al && al.oculta ? ' hidden="1"' : '') + '>';
+        for (const c of cs) {
+          maxL = Math.max(maxL, lin); maxC = Math.max(maxC, c.col);
+          const ref = letra(c.col) + (lin + 1), s = estilo(c.xf), sa = s ? ' s="' + s + '"' : '';
+          if (c.tipo === 'n') { if (isFinite(c.v)) x += '<c r="' + ref + '"' + sa + '><v>' + c.v + '</v></c>'; }
+          else if (c.tipo === 's') { x += c.v !== '' ? '<c r="' + ref + '"' + sa + ' t="s"><v>' + strIdx(c.v) + '</v></c>' : (s ? '<c r="' + ref + '"' + sa + '/>' : ''); }
+          else if (c.tipo === 'v') { if (s) x += '<c r="' + ref + '"' + sa + '/>'; }
+          else if (c.tipo === 'b') x += '<c r="' + ref + '"' + sa + ' t="b"><v>' + (c.v ? 1 : 0) + '</v></c>';
+          else x += '<c r="' + ref + '"' + sa + ' t="e"><v>' + esc(c.v) + '</v></c>';
+        }
+        partes.push(x + '</row>');
+      }
+      const cols = f.cols.length ? '<cols>' + f.cols.map(c => '<col min="' + (c.a + 1) + '" max="' + (Math.min(c.b, 16383) + 1) + '" width="' + Math.max(c.larg, 0.5).toFixed(2) + '" customWidth="1"' + (c.oculta ? ' hidden="1"' : '') + '/>').join('') + '</cols>' : '';
+      const mescl = f.mesclas.length ? '<mergeCells count="' + f.mesclas.length + '">' + f.mesclas.map(m => '<mergeCell ref="' + letra(m[2]) + (m[0] + 1) + ':' + letra(m[3]) + (m[1] + 1) + '"/>').join('') + '</mergeCells>' : '';
+      arquivos['xl/worksheets/sheet' + (i + 1) + '.xml'] = XMLH + '<worksheet ' + NS + '><dimension ref="A1:' + letra(maxC) + (maxL + 1) + '"/><sheetViews><sheetView workbookViewId="0"' + (f.grade ? '' : ' showGridLines="0"') + (i === 0 ? ' tabSelected="1"' : '') + '/></sheetViews><sheetFormatPr defaultRowHeight="12.75"/>' + cols + '<sheetData>' + partes.join('') + '</sheetData>' + mescl + '</worksheet>';
+    });
+    if (!folhas.length) throw new Error('o .xls não tem planilhas');
+    const nomesUsados = new Set();
+    const nomeFolha = (n, i) => { let s = (n || ('Planilha' + (i + 1))).replace(/[\\\/\?\*\[\]:]/g, ' ').slice(0, 31) || ('Planilha' + (i + 1)); while (nomesUsados.has(s.toLowerCase())) s = s.slice(0, 28) + '_' + i; nomesUsados.add(s.toLowerCase()); return s; };
+    arquivos['xl/workbook.xml'] = XMLH + '<workbook ' + NS + '>' + (data1904 ? '<workbookPr date1904="1"/>' : '') + '<sheets>' + folhas.map((f, i) => '<sheet name="' + esc(nomeFolha(f.nome, i)) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join('') + '</sheets></workbook>';
+    arquivos['xl/_rels/workbook.xml.rels'] = XMLH + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + folhas.map((f, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join('') +
+      '<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdT" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>';
+    const fmtsXml = Object.keys(formatos).map(id => '<numFmt numFmtId="' + novoFmt[id] + '" formatCode="' + esc(formatos[id]) + '"/>');
+    arquivos['xl/styles.xml'] = XMLH + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + (fmtsXml.length ? '<numFmts count="' + fmtsXml.length + '">' + fmtsXml.join('') + '</numFmts>' : '') +
+      '<fonts count="' + LF.arr.length + '">' + LF.arr.join('') + '</fonts><fills count="' + LP.arr.length + '">' + LP.arr.join('') + '</fills><borders count="' + LB.arr.length + '">' + LB.arr.join('') + '</borders>' +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' + LX.arr.length + '">' + LX.arr.join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    arquivos['xl/sharedStrings.xml'] = XMLH + '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="' + sstOut.length + '" uniqueCount="' + sstOut.length + '">' + sstOut.map(s => '<si><t xml:space="preserve">' + esc(s) + '</t></si>').join('') + '</sst>';
+    arquivos['_rels/.rels'] = XMLH + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+    arquivos['[Content_Types].xml'] = XMLH + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + folhas.map((f, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>';
+
+    /* --- compacta em .zip --- */
+    const tabCrc = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tabCrc[n] = c >>> 0; }
+    const crc32 = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = tabCrc[(c ^ d[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+    const comprimir = async d => {
+      if (typeof CompressionStream === 'undefined') return null;
+      try { return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch (e) { return null; }
+    };
+    const enc = new TextEncoder(), pedacos = [], central = []; let pos = 0;
+    for (const nome of Object.keys(arquivos)) {
+      const dados = enc.encode(arquivos[nome]), nb = enc.encode(nome), crc = crc32(dados);
+      const z = await comprimir(dados), metodo = z ? 8 : 0, corpo = z || dados;
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, metodo, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, corpo.length, true); h.setUint32(22, dados.length, true); h.setUint16(26, nb.length, true);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, metodo, true);
+      c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, corpo.length, true); c.setUint32(24, dados.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, pos, true);
+      pedacos.push(new Uint8Array(h.buffer), nb, corpo); central.push(new Uint8Array(c.buffer), nb);
+      pos += 30 + nb.length + corpo.length;
+    }
+    const tamCentral = central.reduce((s, a) => s + a.length, 0), nArq = Object.keys(arquivos).length;
+    const fim = new DataView(new ArrayBuffer(22));
+    fim.setUint32(0, 0x06054b50, true); fim.setUint16(8, nArq, true); fim.setUint16(10, nArq, true); fim.setUint32(12, tamCentral, true); fim.setUint32(16, pos, true);
+    return { blob: new Blob([...pedacos, ...central, new Uint8Array(fim.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+             linhas: folhas.reduce((s, f) => s + new Set([...f.cel.values()].map(c => c.lin)).size, 0) };
+  };
+
+  if (!/flexvision/i.test(location.href)) { location.href = 'https://siafe2-flexvision.fazenda.rj.gov.br/Flexvision/#!consultas_'; return; }
+  if (document.querySelector('input[type=password]') && !document.querySelector('.valo-menu')) { alert('Faça o login no Flexvision e depois clique em 📊 Relatório PD de novo.'); return; }
+
+  /* ---------- aviso flutuante ---------- */
+  const aviso = document.createElement('div');
+  aviso.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#1f3b57;color:#fff;padding:10px 14px;border-radius:8px;font:13px Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;max-width:320px';
+  document.body.appendChild(aviso);
+  const avisar = t => { aviso.style.display = 'block'; aviso.textContent = 'Relatório PD: ' + t; };
+
+  /* ---------- escolher o mês ---------- */
+  const hoje = new Date();
+  const NOMES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  let arquivoDestino = null, motivoSalvar = '';
+  const mes = await new Promise(res => {
+    const f = document.createElement('div');
+    f.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483647;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif';
+    const est = 'padding:8px;font-size:15px;border:1px solid #bbb;border-radius:6px;background:#fff';
+    let anos = '';
+    for (let a = hoje.getFullYear() + 1; a >= hoje.getFullYear() - 5; a--) anos += '<option value="' + a + '"' + (a === hoje.getFullYear() ? ' selected' : '') + '>' + a + '</option>';
+    f.innerHTML =
+      '<div style="background:#fff;border-radius:10px;padding:22px 26px;width:340px;box-shadow:0 10px 30px rgba(0,0,0,.3)">' +
+      '<div style="font-size:16px;font-weight:600;margin-bottom:4px;color:#1f3b57">Relatório de PD (063041)</div>' +
+      '<div style="font-size:13px;color:#555;margin-bottom:14px">Escolha o mês e o ano do relatório:</div>' +
+      '<div style="display:flex;gap:8px">' +
+      '<select class="m" style="flex:1;' + est + '">' + NOMES.map((n, i) => '<option value="' + (i + 1) + '"' + (i === hoje.getMonth() ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+      '<select class="a" style="' + est + '">' + anos + '</select></div>' +
+      '<div class="per" style="font-size:12px;color:#777;margin:8px 0 6px"></div>' +
+      '<div style="font-size:12px;color:#777;margin:0 0 16px">Ao clicar em Gerar, confirme salvar na pasta <b>Downloads</b> (se já existir, escolha <b>Substituir</b>).</div>' +
+      '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+      '<button class="can" style="padding:8px 14px;border:0;border-radius:6px;background:#e0e0e0;cursor:pointer">Cancelar</button>' +
+      '<button class="ok" style="padding:8px 16px;border:0;border-radius:6px;background:#2e7d32;color:#fff;font-weight:600;cursor:pointer">Gerar</button>' +
+      '</div></div>';
+    document.body.appendChild(f);
+    const sm = f.querySelector('.m'), sa = f.querySelector('.a'), per = f.querySelector('.per');
+    const valor = () => sa.value + '-' + String(sm.value).padStart(2, '0');
+    const mostra = () => {
+      const a = Number(sa.value), m = Number(sm.value), mm = String(m).padStart(2, '0');
+      per.textContent = 'Período: 01/' + mm + '/' + a + ' a ' + new Date(a, m, 0).getDate() + '/' + mm + '/' + a + '  →  "' + mm + ' ' + a + '.xlsx"';
+    };
+    sm.onchange = mostra; sa.onchange = mostra; mostra();
+    const fecha = v => { f.remove(); res(v); };
+    f.querySelector('.can').onclick = () => fecha(null);
+    f.querySelector('.ok').onclick = async () => {
+      const v = valor(), nome = v.slice(5) + ' ' + v.slice(0, 4) + '.xlsx';
+      if (window.showSaveFilePicker) {
+        try {
+          arquivoDestino = await window.showSaveFilePicker({ id: 'relatorioPD', startIn: 'downloads', suggestedName: nome,
+            types: [{ description: 'Planilha do Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] });
+        } catch (e) { if (e && e.name === 'AbortError') { fecha(null); return; } arquivoDestino = null; motivoSalvar = (e && (e.name + ': ' + e.message)) || 'erro desconhecido'; }
+      } else motivoSalvar = 'este navegador não permite escolher onde salvar';
+      fecha(v);
+    };
+    f.addEventListener('keydown', e => { if (e.key === 'Escape') fecha(null); });
+    sm.focus();
+  });
+  if (!mes) { aviso.remove(); return; }
+
+  const [ano, m] = mes.split('-').map(Number);
+  const mm = String(m).padStart(2, '0');
+  const dataIni = '01/' + mm + '/' + ano;
+  const dataFim = String(new Date(ano, m, 0).getDate()).padStart(2, '0') + '/' + mm + '/' + ano;
+  const nomeArq = mm + ' ' + ano;
+
+  /* ---------- interceptar o download (para renomear) ---------- */
+  const desc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'src');
+  let urlBaixada = null;
+  const prender = () => Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
+    configurable: true, get: desc.get,
+    set(v) { if (/\/dl\//.test(v) && /\.xls$/i.test(v)) { urlBaixada = v; return; } desc.set.call(this, v); }
+  });
+  const soltar = () => Object.defineProperty(HTMLIFrameElement.prototype, 'src', desc);
+
+  try {
+    /* fecha um relatório que já esteja aberto */
+    const velho = [...document.querySelectorAll('.v-window')].find(w => w.innerText.includes("Relatório de PD'S"));
+    if (velho && velho.querySelector('.v-window-closebox')) { clicar(velho.querySelector('.v-window-closebox')); await sleep(800); }
+
+    avisar('abrindo Consultas...');
+    if (!location.hash.startsWith('#!consultas')) location.hash = '#!consultas_';
+    const filtro = await waitFor(() => document.querySelector('input[placeholder="Digite para filtrar"]'), 30000, 'tela de Consultas');
+
+    avisar('abrindo Consultas de outros usuários...');
+    const linhasArv = () => [...document.querySelectorAll('.v-tree8-row')];
+    const sc = document.querySelector('.v-tree8-scroller-vertical');
+    if (sc) { sc.scrollTop = 0; await sleep(600); }
+    const outros = await waitFor(() => linhasArv().find(r => /Consultas de outros usu/i.test(r.textContent)), 20000, 'Consultas de outros usuários');
+    if (!outros.classList.contains('v-tree8-row-selected')) clicar(outros.querySelector('td') || outros);
+    await waitFor(() => { const r = linhasArv().find(x => /Consultas de outros usu/i.test(x.textContent)); return r && r.classList.contains('v-tree8-row-selected'); }, 60000, 'abrir Consultas de outros usuários');
+
+    avisar('procurando a consulta ' + CODIGO + '...');
+    const campoFiltro = () => document.querySelector('input[placeholder="Digite para filtrar"]');
+    if (campoFiltro().value !== CODIGO) setv(campoFiltro(), CODIGO);
+    const acharLinha = () => [...document.querySelectorAll('.v-grid-row-has-data')].find(r => r.textContent.includes(CODIGO));
+    let linha = await waitFor(acharLinha, 15000, 'x').catch(() => null);
+    if (!linha) { setv(campoFiltro(), ''); await sleep(1500); setv(campoFiltro(), CODIGO); linha = await waitFor(acharLinha, 60000, 'consulta ' + CODIGO + ' na lista'); }
+    if (!linha.classList.contains('v-grid-row-selected')) clicar(linha.querySelector('td') || linha);
+
+    const executar = await waitFor(() => [...document.querySelectorAll('.v-button')]
+      .find(b => icone(b, '\ue691') && ativo(b)), 10000, 'botão Executar');
+    executar.click();
+
+    avisar('preenchendo ' + dataIni + ' a ' + dataFim + '...');
+    const param = await waitFor(() => [...document.querySelectorAll('.v-window')]
+      .find(w => w.innerText.includes('Data Inicial')), 20000, 'janela de parâmetros');
+    const campos = param.querySelectorAll('input.v-textfield');
+    setv(campos[0], dataIni);
+    setv(campos[1], dataFim);
+    setv(campos[2], '%');
+    await sleep(800);
+    [...param.querySelectorAll('.v-button')].find(b => b.classList.contains('v-button-friendly') || /\bOk\b/.test(b.textContent)).click();
+
+    avisar('executando a consulta (leva uns 2 minutos)...');
+    const rel = await waitFor(() => {
+      if (document.body.innerText.includes('Executando a consulta')) return null;
+      return [...document.querySelectorAll('.v-window')].find(w => w.innerText.includes("Relatório de PD'S") && w.innerText.includes(dataIni));
+    }, 15 * 60000, 'o resultado da consulta');
+
+    avisar('baixando em Excel...');
+    const botaoDl = await waitFor(() => [...rel.querySelectorAll('.v-button')].find(b => icone(b, '\ue703')), 10000, 'botão de download');
+    botaoDl.click();
+    const excel = await waitFor(() => [...document.querySelectorAll('.v-popupview-popup .v-button')]
+      .find(b => /^\W*Excel\s*$/.test(b.textContent.trim())), 10000, 'opção Excel');
+    prender();
+    excel.click();
+    await waitFor(() => urlBaixada, 120000, 'o arquivo Excel');
+    soltar();
+    const resp = await fetch(urlBaixada, { credentials: 'include' });
+    if (!resp.ok) throw new Error('o download falhou (' + resp.status + ')');
+    const dados = await resp.arrayBuffer();
+
+    /* converte para .xlsx e salva já com o nome do mês */
+    avisar('convertendo para .xlsx...');
+    const conv = await xlsParaXlsx(dados);
+    let salvo = false;
+    if (arquivoDestino) {
+      try {
+        if (arquivoDestino.requestPermission && (await arquivoDestino.queryPermission({ mode: 'readwrite' })) !== 'granted') await arquivoDestino.requestPermission({ mode: 'readwrite' });
+        const wr = await arquivoDestino.createWritable(); await wr.write(conv.blob); await wr.close(); salvo = true;
+      } catch (e) { salvo = false; motivoSalvar = (e && (e.name + ': ' + e.message)) || 'erro ao gravar'; }
+    }
+    if (!salvo) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(conv.blob);
+      a.download = nomeArq + '.xlsx';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    if (salvo) avisar('pronto! "' + arquivoDestino.name + '" salvo (substituindo o antigo, se existia).');
+    else {
+      avisar('pronto! Baixado como "' + nomeArq + '.xlsx".');
+      alert('Relatório PD: o navegador não deixou substituir o arquivo sozinho (' + motivoSalvar + '), então ele foi baixado normalmente e pode ficar com "(1)" no nome.\n\n' +
+        'Para corrigir, nas Configurações do navegador → Downloads, ative "Perguntar onde salvar cada arquivo antes de baixar". Assim, no final aparece a janela de salvar e você escolhe Substituir.');
+    }
+    setTimeout(() => aviso.remove(), 10000);
+  } catch (e) {
+    soltar();
+    aviso.remove();
+    alert('Relatório PD: não consegui concluir, ' + e.message + '.\nTente de novo ou faça este passo manualmente.');
+  }
+})();
+</script>
+<script>
+  const codigo = document.getElementById('codigo').textContent;
+  const href = 'javascript:' + encodeURIComponent(codigo);
+  const b = document.getElementById('bm');
+  b.href = href;
+  b.addEventListener('click', e => { e.preventDefault(); alert('Não é para clicar aqui: segure o botão verde e ARRASTE para a barra de favoritos.'); });
+  document.getElementById('copiar').addEventListener('click', async () => {
+    const msg = document.getElementById('copiado');
+    try { await navigator.clipboard.writeText(href); msg.textContent = 'Copiado! Agora cole no campo URL.'; }
+    catch (e) {
+      const t = document.createElement('textarea'); t.value = href; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); msg.textContent = 'Copiado! Agora cole no campo URL.'; } catch (e2) { msg.textContent = 'Não consegui copiar.'; }
+      t.remove();
+    }
+  });
+</script>
+</body>
+</html>
