@@ -565,14 +565,47 @@
     const arquivos = {};
     const XMLH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
     const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    /* altura automática das linhas (o Excel Online/SharePoint não recalcula sozinho) */
+    let ctxMed = null;
+    try { ctxMed = document.createElement('canvas').getContext('2d'); } catch (e) { ctxMed = null; }
+    const medir = (txt, ft) => {
+      const pt = ft.tam || 10;
+      if (!ctxMed) return txt.length * pt * 96 / 72 * 0.55;
+      ctxMed.font = (ft.it ? 'italic ' : '') + (ft.neg ? 'bold ' : '') + pt + 'pt "' + (ft.nome || 'Arial') + '", Arial, sans-serif';
+      return ctxMed.measureText(txt).width;
+    };
+    const qtdLinhas = (txt, larg, ft) => {
+      let total = 0;
+      for (const par of String(txt).split(/\r\n|\n|\r/)) {
+        let lin = 1, atual = '';
+        for (const pal of par.replace(/\s+$/, '').split(' ')) {
+          const tent = atual === '' ? pal : atual + ' ' + pal;
+          if (atual === '' || medir(tent, ft) <= larg) atual = tent; else { lin++; atual = pal; }
+          const wp = medir(atual, ft); if (atual === pal && wp > larg) { lin += Math.ceil(wp / larg) - 1; atual = ''; }
+        }
+        total += lin;
+      }
+      return total;
+    };
+    const alturaLinhaPx = ft => Math.ceil((ft.tam || 10) * 96 / 72 * 1.25);
     folhas.forEach((f, i) => {
+      const largCol = c => { const ci = f.cols.find(k => c >= k.a && c <= k.b); const w = ci ? ci.larg : 8.43; return Math.trunc(((256 * w + Math.trunc(128 / 7)) / 256) * 7); };
+      const mesclada = new Set(); for (const m of f.mesclas) for (let r = m[0]; r <= m[1]; r++) for (let c = m[2]; c <= m[3]; c++) mesclada.add(r * 20000 + c);
+      const autoAlt = new Map();
+      for (const c of f.cel.values()) {
+        if (mesclada.has(c.lin * 20000 + c.col) || c.v === '' || c.tipo === 'v') continue;
+        const x = xfs[c.xf] || {}, ft = fontes[(x.fonte ?? 0) < 4 ? (x.fonte ?? 0) : x.fonte - 1] || fontes[0] || { tam: 10, nome: 'Arial' };
+        const n = (x.quebra && c.tipo === 's') ? qtdLinhas(c.v, largCol(c.col) - 3, ft) : 1;
+        const px = n * alturaLinhaPx(ft);
+        if (px > (autoAlt.get(c.lin) || 0)) autoAlt.set(c.lin, px);
+      }
       const linhas = new Map();
       for (const c of f.cel.values()) { if (!linhas.has(c.lin)) linhas.set(c.lin, []); linhas.get(c.lin).push(c); }
       const partes = [];
       let maxL = 0, maxC = 0;
       for (const lin of [...linhas.keys()].sort((a, b) => a - b)) {
         const cs = linhas.get(lin).sort((a, b) => a.col - b.col), al = f.alturas.get(lin);
-        let x = '<row r="' + (lin + 1) + '"' + (al && al.fixa ? ' ht="' + al.ht + '" customHeight="1"' : '') + (al && al.oculta ? ' hidden="1"' : '') + '>';
+        let x = '<row r="' + (lin + 1) + '"' + (al && al.fixa ? ' ht="' + al.ht + '" customHeight="1"' : autoAlt.has(lin) ? ' ht="' + (autoAlt.get(lin) * 0.75) + '"' : '') + (al && al.oculta ? ' hidden="1"' : '') + '>';
         for (const c of cs) {
           maxL = Math.max(maxL, lin); maxC = Math.max(maxC, c.col);
           const ref = letra(c.col) + (lin + 1), s = estilo(c.xf), sa = s ? ' s="' + s + '"' : '';
