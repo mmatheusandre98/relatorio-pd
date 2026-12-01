@@ -886,12 +886,18 @@
     /* oferece enviar para o SharePoint */
     const SP_PASTA_URL = 'https://rioprevidenciarjgovbr.sharepoint.com/sites/RPPag/Shared%20Documents/Forms/AllItems.aspx?id=' +
       encodeURIComponent('/sites/RPPag/Shared Documents/RP Data - Financeiro/Relatório - PD´s Completo - Exercício/' + String(ano).split('').join(' '));
-    const arquivoSP = { nome: nomeArq + '.xlsx', dados: await conv.blob.arrayBuffer() };
-    window.addEventListener('message', e => {
-      if (!/^https:\/\/rioprevidenciarjgovbr\.sharepoint\.com$/i.test(e.origin) || !e.data) return;
-      if (e.data.tipo === 'pd-pedir') e.source.postMessage({ tipo: 'pd-arquivo', nome: arquivoSP.nome, dados: arquivoSP.dados }, e.origin);
-      if (e.data.tipo === 'pd-enviado') avisar('"' + e.data.nome + '" enviado para o SharePoint.');
-    });
+    /* guarda só o relatório MAIS RECENTE desta aba (um único "ouvinte", para não responder com um mês antigo) */
+    window.__relPDarquivo = { nome: nomeArq + '.xlsx', dados: await conv.blob.arrayBuffer() };
+    window.__relPDavisar = avisar;
+    if (!window.__relPDouvinte) {
+      window.__relPDouvinte = true;
+      window.addEventListener('message', e => {
+        if (!/^https:\/\/rioprevidenciarjgovbr\.sharepoint\.com$/i.test(e.origin) || !e.data) return;
+        const arq = window.__relPDarquivo;
+        if (e.data.tipo === 'pd-pedir' && arq) e.source.postMessage({ tipo: 'pd-arquivo', nome: arq.nome, dados: arq.dados }, e.origin);
+        if (e.data.tipo === 'pd-enviado' && window.__relPDavisar) window.__relPDavisar('"' + e.data.nome + '" enviado para o SharePoint.');
+      });
+    }
     const fundoSP = document.createElement('div');
     fundoSP.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483647;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif';
     fundoSP.innerHTML = '<div style="background:#fff;border-radius:10px;padding:22px 26px;width:380px;box-shadow:0 10px 30px rgba(0,0,0,.3)">' +
