@@ -329,10 +329,12 @@
         <circle cx="600" cy="202" r="13" fill="#e53935"/><text x="595" y="207" font-size="14" fill="#fff" font-weight="700">1</text>
       </svg>
     </div>
+    <div class="aviso"><b>⚠ Atenção: no SharePoint o arquivo NÃO é anexado sozinho</b>
+      Quando a pasta do SharePoint abrir, é preciso <b>clicar em 📊 Relatório PD</b> na barra de favoritos. É esse clique que anexa o relatório na pasta. Sem ele, nada é enviado.</div>
     <ol>
-      <li>Clique em <b>Abrir SharePoint</b>. Abre uma aba nova já na pasta <b>RP Data - Financeiro › Relatório - PD´s Completo - Exercício › 2 0 2 6</b>.</li>
-      <li>Nessa aba do SharePoint, clique em <b>📊 Relatório PD</b> na barra de favoritos.</li>
-      <li>Confirme em <b>OK</b> a mensagem “Enviar ‘11 2026.xlsx’ para o SharePoint?”.</li>
+      <li>Clique em <b>Abrir SharePoint</b>. Abre uma aba nova com um aviso lembrando deste passo; clique em <b>Entendi, abrir o SharePoint</b> (ou espere 10 segundos). A aba vai para a pasta <b>RP Data - Financeiro › Relatório - PD´s Completo - Exercício › 2 0 2 6</b>.</li>
+      <li>Com a pasta do SharePoint aberta, <b>clique em 📊 Relatório PD</b> na barra de favoritos para anexar o arquivo.</li>
+      <li>Confira se o nome é o do mês que você gerou e confirme em <b>OK</b> a mensagem “Enviar ‘12 2026.xlsx’ para o SharePoint?”.</li>
       <li>Pronto: o arquivo do mês é enviado e <b>substitui o antigo</b> com o mesmo nome. A página da pasta recarrega mostrando o arquivo atualizado.</li>
     </ol>
     <div class="aviso"><b>Bom saber</b>
@@ -912,7 +914,8 @@
       '<button class="sim" style="padding:8px 16px;border:0;border-radius:6px;background:#1f3b57;color:#fff;font-weight:600;cursor:pointer">Abrir SharePoint</button></div></div>';
     document.body.appendChild(fundoSP);
     fundoSP.querySelector('.nao').onclick = () => fundoSP.remove();
-    fundoSP.querySelector('.sim').onclick = () => { fundoSP.remove(); window.open(SP_PASTA_URL, '_blank'); avisar('na aba do SharePoint, clique em 📊 Relatório PD nos favoritos.'); };
+    const AVISO_SP = 'https://mmatheusandre98.github.io/relatorio-pd/sharepoint.html?ir=' + encodeURIComponent(SP_PASTA_URL);
+    fundoSP.querySelector('.sim').onclick = () => { fundoSP.remove(); window.open(AVISO_SP, '_blank'); avisar('na aba do SharePoint, clique em 📊 Relatório PD nos favoritos para anexar o arquivo.'); };
   } catch (e) {
     soltar();
     aviso.remove();
