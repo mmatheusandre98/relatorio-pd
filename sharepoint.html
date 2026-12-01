@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório PD – Atenção antes do SharePoint</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#eef2f6; font-family:"Segoe UI", Arial, sans-serif; color:#222; }
+  .caixa { background:#fff; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.15); max-width:640px; width:calc(100% - 32px); overflow:hidden; }
+  .topo { background:#1f3b57; color:#fff; padding:18px 26px; font-size:15px; }
+  .topo b { font-size:20px; display:block; margin-bottom:2px; }
+  .corpo { padding:24px 26px 26px; }
+  .alerta { background:#fff4c2; border:2px solid #e6c34a; border-radius:10px; padding:16px 18px; font-size:17px; line-height:1.5; }
+  .alerta .t { font-size:19px; font-weight:700; color:#8a5a00; display:block; margin-bottom:6px; }
+  .fav { display:inline-block; background:#2e7d32; color:#fff; padding:3px 10px; border-radius:6px; font-weight:700; white-space:nowrap; }
+  ol { font-size:15.5px; line-height:1.7; padding-left:22px; margin:18px 0 6px; }
+  .barra { margin:18px 0 0; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  button { padding:12px 20px; border:0; border-radius:8px; background:#1f3b57; color:#fff; font-size:16px; font-weight:600; cursor:pointer; }
+  .cont { font-size:14px; color:#666; }
+  .erro { color:#b71c1c; font-weight:600; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <div class="topo"><b>📊 Relatório PD</b>Falta só anexar o relatório no SharePoint</div>
+  <div class="corpo">
+    <div class="alerta">
+      <span class="t">⚠ O arquivo NÃO é anexado sozinho!</span>
+      Quando a pasta do SharePoint abrir, clique em <span class="fav">📊 Relatório PD</span> na barra de favoritos para anexar o relatório.
+    </div>
+    <ol>
+      <li>Espere a pasta <b>Relatório - PD´s Completo - Exercício</b> abrir nesta aba.</li>
+      <li>Clique em <span class="fav">📊 Relatório PD</span> na barra de favoritos.</li>
+      <li>Confira o nome do arquivo (ex.: <b>12 2026.xlsx</b>) e clique em <b>OK</b>.</li>
+    </ol>
+    <div class="barra">
+      <button id="ir">Entendi, abrir o SharePoint</button>
+      <span class="cont" id="cont"></span>
+    </div>
+  </div>
+</div>
+<script>
+  const destino = new URLSearchParams(location.search).get('ir') || '';
+  let ok = false;
+  try { const u = new URL(destino); ok = u.protocol === 'https:' && u.hostname === 'rioprevidenciarjgovbr.sharepoint.com'; } catch (e) { ok = false; }
+  const cont = document.getElementById('cont'), botao = document.getElementById('ir');
+  if (!ok) {
+    botao.disabled = true; botao.style.opacity = .5;
+    cont.innerHTML = '<span class="erro">Endereço do SharePoint inválido. Volte ao Flexvision e clique em “Abrir SharePoint” de novo.</span>';
+  } else {
+    const ir = () => location.replace(destino);
+    botao.onclick = ir;
+    let s = 10;
+    const tick = () => { cont.textContent = 'Abrindo automaticamente em ' + s + ' s…'; if (s-- <= 0) ir(); else setTimeout(tick, 1000); };
+    tick();
+  }
+</script>
+</body>
+</html>
