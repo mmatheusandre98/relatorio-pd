@@ -689,12 +689,16 @@
     let nome = null, dados = null;
     if (window.opener) {
       msg('buscando o relatório na aba do Flexvision...');
-      const r = await new Promise(res => {
-        const ouvir = e => { if (e.origin === ORIGEM_FLEX && e.data && e.data.tipo === 'pd-arquivo') { window.removeEventListener('message', ouvir); res(e.data); } };
-        window.addEventListener('message', ouvir);
-        try { window.opener.postMessage({ tipo: 'pd-pedir' }, ORIGEM_FLEX); } catch (e) {}
-        setTimeout(() => { window.removeEventListener('message', ouvir); res(null); }, 5000);
-      });
+      /* junta TODAS as respostas e fica com a do relatório gerado por último (a aba pode ter relatórios antigos guardados) */
+      const respostas = [];
+      const ouvir = e => { if (e.origin === ORIGEM_FLEX && e.data && e.data.tipo === 'pd-arquivo' && e.data.dados) respostas.push(e.data); };
+      window.addEventListener('message', ouvir);
+      try { window.opener.postMessage({ tipo: 'pd-pedir' }, ORIGEM_FLEX); } catch (e) {}
+      for (let t = 0; t < 50 && !respostas.length; t++) await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 1500));
+      window.removeEventListener('message', ouvir);
+      const comHora = respostas.filter(x => x.quando).sort((a, b) => b.quando - a.quando);
+      const r = comHora[0] || respostas[respostas.length - 1] || null;
       if (r) { nome = r.nome; dados = r.dados; }
     }
     if (!dados) {
@@ -892,14 +896,14 @@
     const SP_PASTA_URL = 'https://rioprevidenciarjgovbr.sharepoint.com/sites/RPPag/Shared%20Documents/Forms/AllItems.aspx?id=' +
       encodeURIComponent('/sites/RPPag/Shared Documents/RP Data - Financeiro/Relatório - PD´s Completo - Exercício/' + String(ano).split('').join(' '));
     /* guarda só o relatório MAIS RECENTE desta aba (um único "ouvinte", para não responder com um mês antigo) */
-    window.__relPDarquivo = { nome: nomeArq + '.xlsx', dados: await conv.blob.arrayBuffer() };
+    window.__relPDarquivo = { nome: nomeArq + '.xlsx', dados: await conv.blob.arrayBuffer(), quando: Date.now() };
     window.__relPDavisar = avisar;
     if (!window.__relPDouvinte) {
       window.__relPDouvinte = true;
       window.addEventListener('message', e => {
         if (!/^https:\/\/rioprevidenciarjgovbr\.sharepoint\.com$/i.test(e.origin) || !e.data) return;
         const arq = window.__relPDarquivo;
-        if (e.data.tipo === 'pd-pedir' && arq) e.source.postMessage({ tipo: 'pd-arquivo', nome: arq.nome, dados: arq.dados }, e.origin);
+        if (e.data.tipo === 'pd-pedir' && arq) e.source.postMessage({ tipo: 'pd-arquivo', nome: arq.nome, dados: arq.dados, quando: arq.quando }, e.origin);
         if (e.data.tipo === 'pd-enviado' && window.__relPDavisar) window.__relPDavisar('"' + e.data.nome + '" enviado para o SharePoint.');
       });
     }
