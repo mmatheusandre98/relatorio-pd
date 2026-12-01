@@ -57,6 +57,7 @@
     <span>✔ Você só escolhe o mês</span>
     <span>✔ Preenche as datas do 1º ao último dia</span>
     <span>✔ Salva como “MM AAAA.xlsx” em Downloads</span>
+    <span>✔ Envia ao SharePoint substituindo o antigo</span>
   </div>
 </div></header>
 
@@ -173,7 +174,7 @@
 </div>
 
 <!-- =============================== USAR =============================== -->
-<h2 id="usar">2. Usar no dia a dia <small>Todo o processo leva uns 3 minutos.</small></h2>
+<h2 id="usar">2. Usar no dia a dia <small>Todo o processo leva uns 3 minutos, do Flexvision até o SharePoint.</small></h2>
 
 <div class="card passo">
   <div class="num">1</div>
@@ -295,7 +296,38 @@
         <rect x="0" y="80" width="800" height="40" fill="#fafafa"/>
       </svg>
     </div>
-    <p>Depois é só anexar a planilha no SharePoint, como de costume.</p>
+    <p>Logo depois, aparece a pergunta para enviar ao SharePoint (passo 6).</p>
+  </div>
+</div>
+
+
+<div class="card passo">
+  <div class="num">6</div>
+  <div>
+    <h3>Envie para o SharePoint (substitui o arquivo antigo)</h3>
+    <p>Quando termina, aparece esta janela no Flexvision:</p>
+    <div class="tela">
+      <svg viewBox="0 0 800 260" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <rect width="800" height="260" fill="#7b8592"/>
+        <rect x="190" y="24" width="420" height="212" rx="12" fill="#fff"/>
+        <text x="216" y="60" font-size="17" fill="#2e7d32" font-weight="700">✅ "11 2026.xlsx" pronto!</text>
+        <text x="216" y="88" font-size="13" fill="#444">Quer enviar para o SharePoint (Relatório - PD´s</text>
+        <text x="216" y="106" font-size="13" fill="#444">Completo - Exercício › 2 0 2 6)?</text>
+        <text x="216" y="134" font-size="13" fill="#444">Vai abrir a pasta numa nova aba. Lá, clique em</text>
+        <text x="216" y="152" font-size="13" fill="#444" font-weight="700">📊 Relatório PD nos favoritos e confirme.</text>
+        <rect x="352" y="184" width="96" height="36" rx="7" fill="#e0e0e0"/><text x="366" y="207" font-size="13" fill="#222">Agora não</text>
+        <rect x="456" y="184" width="132" height="36" rx="7" fill="#1f3b57"/><text x="468" y="207" font-size="13" fill="#fff" font-weight="700">Abrir SharePoint</text>
+        <circle cx="600" cy="202" r="13" fill="#e53935"/><text x="595" y="207" font-size="14" fill="#fff" font-weight="700">1</text>
+      </svg>
+    </div>
+    <ol>
+      <li>Clique em <b>Abrir SharePoint</b>. Abre uma aba nova já na pasta <b>RP Data - Financeiro › Relatório - PD´s Completo - Exercício › 2 0 2 6</b>.</li>
+      <li>Nessa aba do SharePoint, clique em <b>📊 Relatório PD</b> na barra de favoritos.</li>
+      <li>Confirme em <b>OK</b> a mensagem “Enviar ‘11 2026.xlsx’ para o SharePoint?”.</li>
+      <li>Pronto: o arquivo do mês é enviado e <b>substitui o antigo</b> com o mesmo nome. A página da pasta recarrega mostrando o arquivo atualizado.</li>
+    </ol>
+    <div class="aviso"><b>Bom saber</b>
+      A versão antiga não se perde: o SharePoint guarda o histórico de versões do arquivo. E se o botão não conseguir pegar o arquivo da aba do Flexvision, ele pede para você escolher o “MM AAAA.xlsx” na pasta Downloads.</div>
   </div>
 </div>
 
@@ -333,6 +365,9 @@
 
 <details><summary>Apareceu “não consegui concluir … demorou demais”</summary><div>
   O Flexvision estava lento ou a sessão expirou. Atualize a página (<kbd>F5</kbd>), faça o login se pedir e tente de novo.</div></details>
+
+<details><summary>O envio para o SharePoint deu erro</summary><div>
+  Confira se você está logado no SharePoint da RioPrevidência e se tem permissão para editar a pasta <b>Relatório - PD´s Completo - Exercício</b>. Se a mensagem disser que a pasta do ano não existe (ex.: “2 0 2 7”), é preciso criar essa pasta no SharePoint antes. Enquanto isso, anexe o arquivo manualmente.</div></details>
 
 <details><summary>A planilha é igual à que eu baixava à mão?</summary><div>
   Sim. O botão baixa pelo mesmo “Excel” do Flexvision e só converte para .xlsx, mantendo todos os valores, textos, espaços, fontes, bordas e larguras de coluna. A única diferença é que o arquivo é .xlsx em vez de .xls.</div></details>
@@ -597,6 +632,64 @@
              linhas: folhas.reduce((s, f) => s + new Set([...f.cel.values()].map(c => c.lin)).size, 0) };
   };
 
+  /* ================= SHAREPOINT: envia o relatório para a pasta ================= */
+  const SP_SITE = '/sites/RPPag';
+  const SP_PASTA_BASE = '/sites/RPPag/Shared Documents/RP Data - Financeiro/Relatório - PD´s Completo - Exercício';
+  const ORIGEM_FLEX = 'https://siafe2-flexvision.fazenda.rj.gov.br';
+  if (/rioprevidenciarjgovbr\.sharepoint\.com$/i.test(location.hostname)) {
+    const caixa = document.createElement('div');
+    caixa.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#1f3b57;color:#fff;padding:12px 16px;border-radius:8px;font:14px Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);max-width:360px';
+    const msg = t => { caixa.textContent = 'Relatório PD: ' + t; };
+    document.body.appendChild(caixa);
+    /* 1) pega o arquivo: primeiro da aba do Flexvision que abriu esta; se não der, pede para escolher */
+    let nome = null, dados = null;
+    if (window.opener) {
+      msg('buscando o relatório na aba do Flexvision...');
+      const r = await new Promise(res => {
+        const ouvir = e => { if (e.origin === ORIGEM_FLEX && e.data && e.data.tipo === 'pd-arquivo') { window.removeEventListener('message', ouvir); res(e.data); } };
+        window.addEventListener('message', ouvir);
+        try { window.opener.postMessage({ tipo: 'pd-pedir' }, ORIGEM_FLEX); } catch (e) {}
+        setTimeout(() => { window.removeEventListener('message', ouvir); res(null); }, 5000);
+      });
+      if (r) { nome = r.nome; dados = r.dados; }
+    }
+    if (!dados) {
+      msg('escolha o arquivo do relatório (ex.: 11 2026.xlsx)...');
+      const arq = await new Promise(res => {
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx';
+        inp.onchange = () => res(inp.files[0] || null); inp.click();
+        setTimeout(() => res(null), 120000);
+      });
+      if (!arq) { caixa.remove(); return; }
+      nome = arq.name; dados = await arq.arrayBuffer();
+    }
+    const m = /^(\d{2}) (\d{4})\.xlsx$/.exec(nome || '');
+    if (!m) { caixa.remove(); alert('Relatório PD: o arquivo precisa se chamar "MM AAAA.xlsx" (ex.: 11 2026.xlsx). Recebi: "' + nome + '".'); return; }
+    const pasta = SP_PASTA_BASE + '/' + m[2].split('').join(' ');
+    if (!confirm('Enviar "' + nome + '" para o SharePoint?\n\nPasta: Relatório - PD´s Completo - Exercício › ' + m[2].split('').join(' ') + '\n\nSe já existir um arquivo com esse nome, ele será SUBSTITUÍDO (a versão antiga fica no histórico de versões do SharePoint).')) { caixa.remove(); return; }
+    try {
+      msg('enviando "' + nome + '"...');
+      const h = { Accept: 'application/json;odata=nometadata' };
+      const q = s => encodeURIComponent("'" + s.replace(/'/g, "''") + "'");
+      const existe = await fetch(SP_SITE + '/_api/web/GetFolderByServerRelativePath(decodedurl=@p)?@p=' + q(pasta) + '&$select=Exists', { headers: h }).then(r => r.json()).catch(() => ({}));
+      if (!existe.Exists) throw new Error('a pasta "' + pasta.split('/').slice(-2).join(' › ') + '" não existe no SharePoint');
+      const dig = (await (await fetch(SP_SITE + '/_api/contextinfo', { method: 'POST', headers: h })).json()).FormDigestValue;
+      const up = await fetch(SP_SITE + '/_api/web/GetFolderByServerRelativePath(decodedurl=@p)/Files/AddUsingPath(decodedurl=@n,overwrite=true)?@p=' + q(pasta) + '&@n=' + q(nome),
+        { method: 'POST', headers: { ...h, 'X-RequestDigest': dig }, body: dados });
+      const res = await up.json().catch(() => ({}));
+      if (!up.ok) throw new Error((res['odata.error'] && res['odata.error'].message && res['odata.error'].message.value) || ('erro ' + up.status));
+      msg('pronto! "' + nome + '" enviado para o SharePoint (' + Math.round(dados.byteLength / 1024) + ' KB).');
+      setTimeout(() => caixa.remove(), 10000);
+      try { window.opener && window.opener.postMessage({ tipo: 'pd-enviado', nome }, ORIGEM_FLEX); } catch (e) {}
+      const pastaUrl = location.origin + SP_SITE + '/Shared%20Documents/Forms/AllItems.aspx?id=' + encodeURIComponent(pasta);
+      if (!location.href.includes('AllItems.aspx')) setTimeout(() => { location.href = pastaUrl; }, 1500); else setTimeout(() => location.reload(), 1500);
+    } catch (e) {
+      caixa.remove();
+      alert('Relatório PD: não consegui enviar para o SharePoint, ' + e.message + '.\nAnexe o arquivo manualmente desta vez.');
+    }
+    return;
+  }
+
   if (!/flexvision/i.test(location.href)) { location.href = 'https://siafe2-flexvision.fazenda.rj.gov.br/Flexvision/#!consultas_'; return; }
   if (document.querySelector('input[type=password]') && !document.querySelector('.valo-menu')) { alert('Faça o login no Flexvision e depois clique em 📊 Relatório PD de novo.'); return; }
 
@@ -604,7 +697,7 @@
   const aviso = document.createElement('div');
   aviso.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;background:#1f3b57;color:#fff;padding:10px 14px;border-radius:8px;font:13px Segoe UI,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;max-width:320px';
   document.body.appendChild(aviso);
-  const avisar = t => { aviso.style.display = 'block'; aviso.textContent = 'Relatório PD: ' + t; };
+  const avisar = t => { if (!aviso.isConnected) document.body.appendChild(aviso); aviso.style.display = 'block'; aviso.textContent = 'Relatório PD: ' + t; };
 
   /* ---------- escolher o mês ---------- */
   const hoje = new Date();
@@ -750,6 +843,28 @@
         'Para corrigir, nas Configurações do navegador → Downloads, ative "Perguntar onde salvar cada arquivo antes de baixar". Assim, no final aparece a janela de salvar e você escolhe Substituir.');
     }
     setTimeout(() => aviso.remove(), 10000);
+
+    /* oferece enviar para o SharePoint */
+    const SP_PASTA_URL = 'https://rioprevidenciarjgovbr.sharepoint.com/sites/RPPag/Shared%20Documents/Forms/AllItems.aspx?id=' +
+      encodeURIComponent('/sites/RPPag/Shared Documents/RP Data - Financeiro/Relatório - PD´s Completo - Exercício/' + String(ano).split('').join(' '));
+    const arquivoSP = { nome: nomeArq + '.xlsx', dados: await conv.blob.arrayBuffer() };
+    window.addEventListener('message', e => {
+      if (!/^https:\/\/rioprevidenciarjgovbr\.sharepoint\.com$/i.test(e.origin) || !e.data) return;
+      if (e.data.tipo === 'pd-pedir') e.source.postMessage({ tipo: 'pd-arquivo', nome: arquivoSP.nome, dados: arquivoSP.dados }, e.origin);
+      if (e.data.tipo === 'pd-enviado') avisar('"' + e.data.nome + '" enviado para o SharePoint.');
+    });
+    const fundoSP = document.createElement('div');
+    fundoSP.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483647;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif';
+    fundoSP.innerHTML = '<div style="background:#fff;border-radius:10px;padding:22px 26px;width:380px;box-shadow:0 10px 30px rgba(0,0,0,.3)">' +
+      '<div style="font-size:16px;font-weight:600;color:#2e7d32;margin-bottom:6px">✅ "' + nomeArq + '.xlsx" pronto!</div>' +
+      '<div style="font-size:13px;color:#444;margin-bottom:16px">Quer enviar para o SharePoint (Relatório - PD´s Completo - Exercício › ' + String(ano).split('').join(' ') + ')?<br><br>' +
+      'Vai abrir a pasta numa nova aba. <b>Lá, clique em 📊 Relatório PD nos favoritos</b> e confirme.</div>' +
+      '<div style="display:flex;gap:10px;justify-content:flex-end">' +
+      '<button class="nao" style="padding:8px 14px;border:0;border-radius:6px;background:#e0e0e0;cursor:pointer">Agora não</button>' +
+      '<button class="sim" style="padding:8px 16px;border:0;border-radius:6px;background:#1f3b57;color:#fff;font-weight:600;cursor:pointer">Abrir SharePoint</button></div></div>';
+    document.body.appendChild(fundoSP);
+    fundoSP.querySelector('.nao').onclick = () => fundoSP.remove();
+    fundoSP.querySelector('.sim').onclick = () => { fundoSP.remove(); window.open(SP_PASTA_URL, '_blank'); avisar('na aba do SharePoint, clique em 📊 Relatório PD nos favoritos.'); };
   } catch (e) {
     soltar();
     aviso.remove();
