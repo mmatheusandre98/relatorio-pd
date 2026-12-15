@@ -864,13 +864,55 @@
     excel.click();
     await waitFor(() => urlBaixada, 120000, 'o arquivo Excel');
     soltar();
-    const resp = await fetch(urlBaixada, { credentials: 'include' });
-    if (!resp.ok) throw new Error('o download falhou (' + resp.status + ')');
-    const dados = await resp.arrayBuffer();
+    /* baixa o arquivo e confere se veio inteiro (o Flexvision às vezes entrega vazio ou pela metade);
+       se vier com defeito, espera e tenta de novo */
+    const kb = n => (n / 1024).toFixed(0) + ' KB';
+    const conferir = buf => {
+      const u = new Uint8Array(buf);
+      if (u.length >= 4 && u[0] === 0x50 && u[1] === 0x4B) return 'xlsx';            /* já é .xlsx (zip) */
+      if (u.length < 512) return 'veio vazio (' + u.length + ' bytes)';
+      const dv = new DataView(buf);
+      if (dv.getUint32(0, true) !== 0xE011CFD0) return 'não veio um Excel .xls (começa com "' + String.fromCharCode(...u.subarray(0, 20)).replace(/[^\x20-\x7e]/g, '.') + '")';
+      const tamSet = 1 << dv.getUint16(30, true);
+      if (tamSet !== 512 && tamSet !== 4096) return 'veio com cabeçalho inválido';
+      /* todos os setores apontados pelo cabeçalho precisam existir no arquivo */
+      const nFat = dv.getUint32(44, true), maxSet = Math.floor((u.length - tamSet) / tamSet) - 1;
+      for (let i = 0; i < Math.min(nFat, 109); i++) if (dv.getUint32(76 + i * 4, true) > maxSet) return 'veio incompleto (' + kb(u.length) + ')';
+      if (dv.getUint32(48, true) > maxSet) return 'veio incompleto (' + kb(u.length) + ')';
+      /* o último setor em uso (pela tabela FAT) também precisa estar dentro do arquivo */
+      let ultimo = -1;
+      for (let i = 0; i < Math.min(nFat, 109); i++) {
+        const b = (dv.getUint32(76 + i * 4, true) + 1) * tamSet;
+        for (let j = 0; j < tamSet / 4; j++) if (dv.getUint32(b + j * 4, true) !== 0xFFFFFFFF) ultimo = i * tamSet / 4 + j;
+      }
+      if (ultimo > maxSet) return 'veio incompleto (' + kb(u.length) + ')';
+      return 'xls';
+    };
+    let dados = null, conv = null, problema = '';
+    avisar('baixando o arquivo do Flexvision...');
+    for (let tent = 1; tent <= 6; tent++) {
+      if (tent > 1) { avisar('o arquivo ' + problema + '; tentando baixar de novo (' + tent + '/6)...'); await sleep(tent * 3000); }
+      try {
+        const resp = await fetch(urlBaixada, { credentials: 'include', cache: 'no-store' });
+        if (!resp.ok) { problema = 'não baixou (erro ' + resp.status + ')'; continue; }
+        const buf = await resp.arrayBuffer();
+        const esperado = Number(resp.headers.get('content-length')) || 0;
+        if (esperado && buf.byteLength < esperado) { problema = 'veio incompleto (' + kb(buf.byteLength) + ' de ' + kb(esperado) + ')'; continue; }
+        const r = conferir(buf);
+        if (r === 'xlsx') { dados = buf; conv = { blob: new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }) }; break; }
+        if (r !== 'xls') { problema = r; continue; }
+        avisar('convertendo para .xlsx...');
+        try { conv = await xlsParaXlsx(buf); dados = buf; break; }
+        catch (e) { problema = 'não pôde ser convertido (' + kb(buf.byteLength) + ': ' + e.message + ')'; }
+      } catch (e) { problema = 'não baixou (' + e.message + ')'; }
+    }
+    const baixarOriginal = () => { const f = document.createElement('iframe'); f.style.display = 'none'; desc.set.call(f, urlBaixada); document.body.appendChild(f); };
+    if (!dados) {
+      baixarOriginal();
+      throw new Error('o arquivo do Flexvision ' + problema + ' mesmo depois de 6 tentativas. Deixei o navegador baixar o .xls original do Flexvision; abra-o no Excel e salve como "' + nomeArq + '.xlsx"');
+    }
 
-    /* converte para .xlsx e salva já com o nome do mês */
-    avisar('convertendo para .xlsx...');
-    const conv = await xlsParaXlsx(dados);
+    /* salva já com o nome do mês */
     let salvo = false;
     if (arquivoDestino) {
       try {
